@@ -4,53 +4,67 @@ import { useId, useState, useTransition } from "react";
 import { PiggyMascot } from "@/components/characters";
 import { IconArrowDown, IconArrowUp, IconClose, IconPlus } from "@/components/icons";
 import { formatNumber, formatRupiah } from "@/lib/format";
-import type { TransactionType } from "@/lib/types";
+import type { Goal, TransactionType } from "@/lib/types";
 
 export type NewTransaction = {
+  goalId: string;
   type: TransactionType;
   amount: number;
   note: string;
 };
 
 type Props = {
-  goalTitle: string | null;
-  savedAmount: number;
+  goals: Goal[];
+  initialGoalId: string | null;
   onSave: (payload: NewTransaction) => Promise<{ ok: boolean; error?: string }>;
 };
 
 const quickAmounts = [100_000, 250_000, 500_000];
 
-export function AddTransaction({ goalTitle, savedAmount, onSave }: Props) {
+export function AddTransaction({ goals, initialGoalId, onSave }: Props) {
   const amountId = useId();
   const noteId = useId();
   const [open, setOpen] = useState(true);
   const [type, setType] = useState<TransactionType>("deposit");
+  const [selectedId, setSelectedId] = useState(initialGoalId ?? goals[0]?.id ?? "");
   const [digits, setDigits] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  const selected = goals.find((goal) => goal.id === selectedId) ?? goals[0] ?? null;
   const amount = Number(digits || 0);
 
   function handleSubmit() {
     const value = Number(digits || 0);
 
+    if (!selected) {
+      setError("Pilih target tabungan dulu.");
+      return;
+    }
     if (!value) {
       setError("Nominalnya diisi dulu ya.");
       return;
     }
-    if (type === "withdraw" && value > savedAmount) {
-      setError(`Saldo target ini hanya ${formatRupiah(savedAmount)}.`);
+    if (type === "withdraw" && value > selected.savedAmount) {
+      setError(`Saldo ${selected.title} hanya ${formatRupiah(selected.savedAmount)}.`);
       return;
     }
 
     setError(null);
     startTransition(async () => {
-      const result = await onSave({ type, amount: value, note: note.trim() });
+      const result = await onSave({
+        goalId: selected.id,
+        type,
+        amount: value,
+        note: note.trim(),
+      });
+
       if (!result.ok) {
         setError(result.error ?? "Gagal menyimpan. Coba lagi ya.");
         return;
       }
+
       setDigits("");
       setNote("");
     });
@@ -81,7 +95,9 @@ export function AddTransaction({ goalTitle, savedAmount, onSave }: Props) {
           <div>
             <h2 className="font-display text-base font-extrabold text-grape-ink">Tambah Transaksi</h2>
             <p className="text-[11px] font-bold text-ink-muted">
-              {goalTitle ? `Masuk ke ${goalTitle}` : "Tabungan tanpa target"}
+              {selected
+                ? `${type === "deposit" ? "Masuk ke" : "Diambil dari"} ${selected.title}`
+                : "Belum ada target"}
             </p>
           </div>
         </div>
@@ -124,6 +140,33 @@ export function AddTransaction({ goalTitle, savedAmount, onSave }: Props) {
             Tarik
           </button>
         </div>
+
+        {goals.length > 1 ? (
+          <div>
+            <p className="mb-1 text-[11px] font-extrabold text-ink-soft">Target</p>
+            <div role="group" aria-label="Pilih target tabungan" className="flex flex-wrap gap-1.5">
+              {goals.map((goal) => (
+                <button
+                  key={goal.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedId(goal.id);
+                    setError(null);
+                  }}
+                  aria-pressed={selected?.id === goal.id}
+                  className={`flex max-w-full items-center gap-1.5 rounded-pill px-2.5 py-1.5 text-[11px] font-extrabold transition ${
+                    selected?.id === goal.id
+                      ? "bg-grape text-white shadow-[0_8px_16px_-12px_rgba(109,63,224,0.9)]"
+                      : "bg-white/80 text-grape-ink hover:bg-white"
+                  }`}
+                >
+                  <span aria-hidden="true">{goal.emoji}</span>
+                  <span className="max-w-[9rem] truncate">{goal.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         <div>
           <label htmlFor={amountId} className="mb-1 block text-[11px] font-extrabold text-ink-soft">

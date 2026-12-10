@@ -70,14 +70,21 @@ export function ProgressChart({
   return (
     <section className="min-w-0 rounded-[1.6rem] border border-grape/10 bg-white p-4 shadow-soft sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-grape-ink sm:text-lg">
-          <span aria-hidden="true" className="text-grape">
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-            </svg>
-          </span>
-          Grafik Progress
-        </h2>
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-grape-ink sm:text-lg">
+            <span aria-hidden="true" className="text-grape">
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+              </svg>
+            </span>
+            Grafik Progress
+          </h2>
+          {goal ? (
+            <p className="truncate text-[11px] font-bold text-ink-muted">
+              {goal.emoji} {goal.title}
+            </p>
+          ) : null}
+        </div>
 
         <div role="group" aria-label="Rentang waktu" className="flex rounded-pill bg-lavender/70 p-1">
           {ranges.map((item) => (

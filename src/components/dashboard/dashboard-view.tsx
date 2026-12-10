@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createTransaction, type ActionResult } from "@/app/dashboard/actions";
 import { AddTransaction, type NewTransaction } from "@/components/dashboard/add-transaction";
-import { GoalHero } from "@/components/dashboard/goal-hero";
+import { GoalCarousel } from "@/components/dashboard/goal-carousel";
 import { OtherGoals } from "@/components/dashboard/other-goals";
 import { ProgressChart } from "@/components/dashboard/progress-chart";
 import { StatCards } from "@/components/dashboard/stat-cards";
@@ -11,7 +11,7 @@ import { Topbar } from "@/components/dashboard/topbar";
 import { TransactionHistory } from "@/components/dashboard/transaction-history";
 import { IconCheck } from "@/components/icons";
 import { formatRupiah } from "@/lib/format";
-import type { DashboardData, Transaction } from "@/lib/types";
+import type { DashboardData, Goal, Transaction } from "@/lib/types";
 
 export function DashboardView({ data }: { data: DashboardData }) {
   const [goals, setGoals] = useState(data.goals);
@@ -21,12 +21,22 @@ export function DashboardView({ data }: { data: DashboardData }) {
     average: data.monthlyAverage,
   });
   const [toast, setToast] = useState<string | null>(null);
+  const [viewedGoalId, setViewedGoalId] = useState(data.activeGoalId);
 
   const activeGoalId = data.activeGoalId;
   const activeGoal = useMemo(
     () => goals.find((goal) => goal.id === activeGoalId) ?? goals[0] ?? null,
     [goals, activeGoalId],
   );
+
+  const viewedGoal = useMemo(
+    () => goals.find((goal) => goal.id === viewedGoalId) ?? activeGoal,
+    [goals, viewedGoalId, activeGoal],
+  );
+
+  const handleCarouselChange = useCallback((goal: Goal) => {
+    setViewedGoalId(goal.id);
+  }, []);
 
   const totalSaved = goals.reduce((sum, goal) => sum + goal.savedAmount, 0);
 
@@ -37,12 +47,14 @@ export function DashboardView({ data }: { data: DashboardData }) {
   }, [toast]);
 
   async function handleSave(payload: NewTransaction): Promise<ActionResult> {
-    if (!activeGoal) {
+    const target = goals.find((goal) => goal.id === payload.goalId) ?? activeGoal;
+
+    if (!target) {
       return { ok: false, error: "Tambahkan target dulu sebelum menabung." };
     }
 
     const result = await createTransaction({
-      goalId: activeGoal.id,
+      goalId: target.id,
       type: payload.type,
       amount: payload.amount,
       note: payload.note,
@@ -52,7 +64,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
 
     const entry: Transaction = {
       id: `tx-${Date.now()}`,
-      goalId: activeGoal.id,
+      goalId: target.id,
       type: payload.type,
       amount: payload.amount,
       note: payload.note.length ? payload.note : null,
@@ -62,7 +74,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
     setTransactions((previous) => [entry, ...previous]);
     setGoals((previous) =>
       previous.map((goal) =>
-        goal.id === activeGoal.id
+        goal.id === target.id
           ? {
               ...goal,
               savedAmount: Math.max(
@@ -83,8 +95,8 @@ export function DashboardView({ data }: { data: DashboardData }) {
 
     setToast(
       payload.type === "deposit"
-        ? `Yeay! Poni senang, ${formatRupiah(payload.amount)} berhasil ditabung.`
-        : `${formatRupiah(payload.amount)} ditarik dari tabungan.`,
+        ? `Yeay! Poni senang, ${formatRupiah(payload.amount)} masuk ke ${target.title}.`
+        : `${formatRupiah(payload.amount)} ditarik dari ${target.title}.`,
     );
 
     return { ok: true };
@@ -104,20 +116,24 @@ export function DashboardView({ data }: { data: DashboardData }) {
         />
       </div>
 
-      <GoalHero goal={activeGoal} />
+      <GoalCarousel
+        goals={goals}
+        initialGoalId={activeGoalId}
+        onActiveChange={handleCarouselChange}
+      />
 
       <div className="grid items-start gap-4 sm:gap-5 xl:grid-cols-[1.45fr_1fr]">
         <div className="min-w-0 space-y-4 sm:space-y-5">
-          <ProgressChart goal={activeGoal} transactions={transactions} />
+          <ProgressChart goal={viewedGoal} transactions={transactions} />
           <TransactionHistory transactions={transactions} />
         </div>
 
         <div className="min-w-0 space-y-4 sm:space-y-5">
-          <OtherGoals goals={goals} activeGoalId={activeGoalId} />
-          {activeGoal ? (
+          <OtherGoals goals={goals} activeGoalId={viewedGoal?.id ?? activeGoalId} />
+          {goals.length > 0 ? (
             <AddTransaction
-              goalTitle={activeGoal.title}
-              savedAmount={activeGoal.savedAmount}
+              goals={goals}
+              initialGoalId={activeGoalId}
               onSave={handleSave}
             />
           ) : null}

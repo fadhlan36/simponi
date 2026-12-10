@@ -131,6 +131,20 @@
     font: inherit;
   }
 
+  dialog {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    max-width: none;
+    max-height: none;
+  }
+
+  dialog::backdrop {
+    background: rgba(59, 46, 88, 0.45);
+    backdrop-filter: blur(4px);
+  }
+
   /* Rupiah inputs read better with tabular digits */
   input[inputmode="numeric"] {
     font-variant-numeric: tabular-nums;

@@ -224,3 +224,23 @@ export function IconPig(props: IconProps) {
     </svg>
   );
 }
+
+export function IconEdit(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.4 19.6h3.9L19 8.9a2.3 2.3 0 0 0-3.2-3.2L5.1 16.4z" />
+      <path d="m14.6 7 2.8 2.8" />
+    </svg>
+  );
+}
+
+export function IconTrash(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.4 6.9h15.2" />
+      <path d="M9.4 6.9V5.3a1.5 1.5 0 0 1 1.5-1.5h2.2a1.5 1.5 0 0 1 1.5 1.5v1.6" />
+      <path d="m6.6 6.9.8 11.3a1.9 1.9 0 0 0 1.9 1.8h5.4a1.9 1.9 0 0 0 1.9-1.8l.8-11.3" />
+      <path d="M10.4 10.8v5.2M13.6 10.8v5.2" />
+    </svg>
+  );
+}
