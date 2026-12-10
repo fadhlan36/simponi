@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { demoDashboardData } from "@/lib/demo-data";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -18,7 +19,11 @@ export type Session = {
   isDemo: boolean;
 };
 
-export async function getSession(): Promise<Session | null> {
+/**
+ * Di-cache per request: layout dan page sama-sama membutuhkan sesi,
+ * tanpa cache keduanya menembak Supabase Auth dua kali.
+ */
+export const getSession = cache(async (): Promise<Session | null> => {
   if (!isSupabaseConfigured) {
     const store = await cookies();
     if (store.get(DEMO_COOKIE)?.value !== "1") return null;
@@ -60,7 +65,7 @@ export async function getSession(): Promise<Session | null> {
     },
     isDemo: false,
   };
-}
+});
 
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
