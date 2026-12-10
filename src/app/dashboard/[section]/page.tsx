@@ -4,11 +4,6 @@ import { ChibiGirl } from "@/components/characters";
 import { IconArrowRight, IconSparkle } from "@/components/icons";
 
 const sections = {
-  target: {
-    title: "Target Saya",
-    description:
-      "Semua impianmu akan dikumpulkan di sini — lengkap dengan progress bar dan tanggal target.",
-  },
   riwayat: {
     title: "Riwayat",
     description:

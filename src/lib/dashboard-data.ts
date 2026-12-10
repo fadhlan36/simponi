@@ -1,17 +1,8 @@
 import { demoDashboardData } from "@/lib/demo-data";
 import type { Session } from "@/lib/auth";
+import { GOAL_SELECT, mapGoalRow, type GoalRow } from "@/lib/goals-data";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { DashboardData, Goal, Transaction } from "@/lib/types";
-
-type GoalRow = {
-  id: string;
-  title: string;
-  emoji: string | null;
-  target_amount: number;
-  saved_amount: number;
-  deadline: string | null;
-  created_at: string;
-};
 
 type TransactionRow = {
   id: string;
@@ -44,7 +35,7 @@ export async function getDashboardData(session: Session): Promise<DashboardData>
   const [{ data: goalRows }, { data: transactionRows }] = await Promise.all([
     supabase
       .from("goals")
-      .select("id, title, emoji, target_amount, saved_amount, deadline, created_at")
+      .select(GOAL_SELECT)
       .order("created_at", { ascending: true }),
     supabase
       .from("transactions")
@@ -53,15 +44,7 @@ export async function getDashboardData(session: Session): Promise<DashboardData>
       .limit(60),
   ]);
 
-  const goals: Goal[] = ((goalRows ?? []) as GoalRow[]).map((row) => ({
-    id: row.id,
-    title: row.title,
-    emoji: row.emoji ?? "🎯",
-    targetAmount: Number(row.target_amount),
-    savedAmount: Number(row.saved_amount),
-    deadline: row.deadline,
-    createdAt: row.created_at,
-  }));
+  const goals: Goal[] = ((goalRows ?? []) as GoalRow[]).map(mapGoalRow);
 
   const transactions: Transaction[] = ((transactionRows ?? []) as TransactionRow[]).map(
     (row) => ({
