@@ -158,7 +158,7 @@ function EmptyGoalHero() {
             Belum ada target tabungan
           </h2>
           <p className="mt-1.5 max-w-md text-sm leading-relaxed font-semibold text-ink-soft">
-            Tentukan impian pertamamu — kamera, laptop, atau liburan — lalu catat
+            Tentukan impian pertamamu! kamera, laptop, atau liburan, lalu catat
             setiap setorannya di sini. Maskot kami siap menyemangati!
           </p>
 

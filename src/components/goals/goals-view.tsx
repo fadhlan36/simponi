@@ -132,7 +132,7 @@ export function GoalsView({ initialGoals, isDemo }: Props) {
             Belum ada target tabungan
           </h2>
           <p className="mx-auto mt-1.5 max-w-sm text-sm font-semibold text-ink-soft">
-            Tentukan impianmu — kamera, laptop, atau liburan — lalu Poni bantu jaga
+            Tentukan impianmu! kamera, laptop, atau liburan, lalu Poni bantu jaga
             progresnya.
           </p>
           <button
