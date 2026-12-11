@@ -35,7 +35,6 @@ export function GoalCarousel({ goals, initialGoalId, onActiveChange }: Props) {
     [count],
   );
 
-  // geser otomatis
   useEffect(() => {
     if (count < 2 || hovering || tabHidden) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -50,7 +49,6 @@ export function GoalCarousel({ goals, initialGoalId, onActiveChange }: Props) {
     return () => clearInterval(timer);
   }, [count, hovering, tabHidden, goTo]);
 
-  // jaga index tetap sinkron saat user menggeser manual
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -71,14 +69,12 @@ export function GoalCarousel({ goals, initialGoalId, onActiveChange }: Props) {
     };
   }, []);
 
-  // hentikan animasi saat tab tidak terlihat
   useEffect(() => {
     const onVisibility = () => setTabHidden(document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  // setelah resize, posisi slide harus tetap pas
   useEffect(() => {
     const onResize = () => {
       const track = trackRef.current;
@@ -89,13 +85,12 @@ export function GoalCarousel({ goals, initialGoalId, onActiveChange }: Props) {
     return () => window.removeEventListener("resize", onResize);
   }, [index]);
 
-  // laporkan slide yang sedang tampil ke parent
   useEffect(() => {
     const goal = goals[index];
     if (goal) onActiveChange?.(goal);
   }, [index, goals, onActiveChange]);
 
-  if (count === 0) return null;
+  if (count === 0) return <GoalHero goal={null} />;
 
   return (
     <div>
@@ -127,12 +122,12 @@ export function GoalCarousel({ goals, initialGoalId, onActiveChange }: Props) {
       </div>
 
       {count > 1 ? (
-        <div className="mt-3 flex items-center justify-center gap-2">
+        <div className="mt-2 flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => goTo(index - 1)}
             aria-label="Target sebelumnya"
-            className="grid size-8 place-items-center rounded-full border border-grape/10 bg-white text-grape-ink shadow-soft transition hover:bg-lavender"
+            className="grid size-7 place-items-center rounded-md border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <IconChevronRight className="size-4 rotate-180" />
           </button>
@@ -145,8 +140,8 @@ export function GoalCarousel({ goals, initialGoalId, onActiveChange }: Props) {
                 onClick={() => goTo(position)}
                 aria-label={`Tampilkan target ${goal.title}`}
                 aria-current={position === index ? "true" : undefined}
-                className={`h-2 rounded-pill transition-all ${
-                  position === index ? "w-6 bg-grape" : "w-2 bg-lilac/70 hover:bg-lilac"
+                className={`h-1.5 rounded-full transition-all ${
+                  position === index ? "w-5 bg-primary" : "w-1.5 bg-border hover:bg-muted-foreground/40"
                 }`}
               />
             ))}
@@ -156,7 +151,7 @@ export function GoalCarousel({ goals, initialGoalId, onActiveChange }: Props) {
             type="button"
             onClick={() => goTo(index + 1)}
             aria-label="Target berikutnya"
-            className="grid size-8 place-items-center rounded-full border border-grape/10 bg-white text-grape-ink shadow-soft transition hover:bg-lavender"
+            className="grid size-7 place-items-center rounded-md border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <IconChevronRight className="size-4" />
           </button>

@@ -73,19 +73,26 @@ src/
 ├─ app/
 │  ├─ page.tsx                 # redirect ke /dashboard atau /login
 │  ├─ login/                   # halaman login + daftar (server actions)
-│  ├─ dashboard/               # layout, beranda, Target Saya, halaman placeholder
-│  │  └─ target/               # CRUD target (server actions + dialog)
+│  ├─ dashboard/               # layout, beranda, halaman placeholder
+│  │  ├─ target/               # CRUD target (server actions + dialog)
+│  │  ├─ riwayat/              # riwayat transaksi + filter + hapus
+│  │  └─ profil/               # profil, edit nama, logout
 │  └─ auth/callback/           # callback OAuth / konfirmasi email
 ├─ components/
 │  ├─ characters.tsx           # maskot Poni & celengan (SVG, tanpa file gambar)
 │  ├─ icons.tsx                # set ikon garis yang konsisten
 │  ├─ auth/login-form.tsx
-│  ├─ dashboard/               # topbar, stat cards, hero, chart, riwayat, form
-│  └─ goals/                   # kartu target, dialog form, dialog konfirmasi
+│  ├─ dashboard/               # topbar, stat cards, carousel, chart, riwayat, form
+│  ├─ goals/                   # kartu target + dialog form
+│  ├─ history/                 # daftar riwayat + filter
+│  ├─ profile/                 # form profil
+│  └─ ui/                      # dialog konfirmasi (dipakai bersama)
 └─ lib/
    ├─ auth.ts                  # sesi (Supabase atau demo)
    ├─ dashboard-data.ts        # query data dashboard
    ├─ goals-data.ts            # query + mapper target
+   ├─ transactions-data.ts     # query riwayat transaksi
+   ├─ profile-data.ts          # data profil + statistik akun
    ├─ demo-data.ts             # data contoh mode demo
    ├─ series.ts                # perhitungan grafik progres
    └─ format.ts                # format rupiah / tanggal
@@ -93,8 +100,13 @@ src/
 
 ## Catatan desain
 
-- Palet pastel (lavender, mint, peach, blush) sebagai token di `src/app/globals.css`.
-- Maskot digambar sebagai SVG inline — tajam di semua ukuran, tanpa aset biner,
-  dan bisa dianimasikan. Ganti dengan PNG/WebP kapan saja lewat komponen di
-  `src/components/characters.tsx`.
+- **Dua warna saja**: forest green `#245344` (primary) dan bone `#F7F5F0`
+  (background). Semua tint/shade diturunkan dari keduanya, tokennya ada di
+  `src/app/globals.css`.
+- Komponen UI memakai **shadcn/ui** (Base UI) di `src/components/ui/`:
+  button, input, label, card, dialog, select, badge, separator.
+- Tanpa gradasi dan tanpa blob/blur dekoratif — permukaan datar dengan border
+  1px dan radius konsisten.
+- Maskot Poni memakai gambar `public/characters/poni.png` lewat `next/image`
+  (komponen `PoniMascot`), jadi otomatis dioptimasi.
 - Grafik progres dibuat manual dengan SVG (tanpa library chart) supaya ringan.
