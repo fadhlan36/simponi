@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChibiGirl, PiggyMascot } from "@/components/characters";
+import { PiggyMascot, PoniMascot } from "@/components/characters";
 import {
   IconGear,
   IconHistory,
@@ -22,39 +22,32 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="sticky top-4 hidden h-[calc(100dvh-2rem)] w-[264px] shrink-0 flex-col overflow-hidden rounded-[2rem] border border-grape/10 bg-white/85 shadow-soft backdrop-blur lg:flex">
-      <div className="flex flex-col items-center gap-1 px-6 pt-7 pb-5">
-        <PiggyMascot className="w-20 animate-float" />
-        <p className="font-display text-[30px] leading-none font-extrabold text-grape-ink">
-          Simponi
-        </p>
-        <p className="mt-1 text-[10px] font-extrabold tracking-[0.2em] text-ink-muted uppercase">
-          teman nabungmu
-        </p>
+    <aside className="sticky top-4 hidden h-[calc(100dvh-2rem)] w-[248px] shrink-0 flex-col rounded-xl border bg-card lg:flex">
+      <div className="flex items-center gap-2.5 border-b px-5 py-5">
+        <PiggyMascot className="w-9 shrink-0" />
+        <div className="min-w-0">
+          <p className="font-semibold leading-none">Simponi</p>
+          <p className="mt-1 text-xs text-muted-foreground">Teman nabungmu</p>
+        </div>
       </div>
 
-      <nav aria-label="Menu utama" className="px-4">
-        <ul className="space-y-1.5">
+      <nav aria-label="Menu utama" className="p-3">
+        <ul className="space-y-0.5">
           {navItems.map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
+
             return (
               <li key={href}>
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`group relative flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-extrabold transition ${
+                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
                     active
-                      ? "bg-lavender text-grape-ink"
-                      : "text-ink-soft hover:bg-lavender/50 hover:text-grape-ink"
+                      ? "bg-accent font-medium text-accent-foreground"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`absolute top-1/2 left-0 h-6 w-1 -translate-y-1/2 rounded-r-full bg-grape transition-opacity ${
-                      active ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
-                  <Icon className={`size-5 ${active ? "text-grape" : "text-ink-muted"}`} />
+                  <Icon className="size-4 shrink-0" />
                   {label}
                 </Link>
               </li>
@@ -63,41 +56,30 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      <div className="mt-auto px-4 pb-2">
-        <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-to-b from-lavender via-cream-deep to-blush/70 px-4 pt-4 text-center">
-          <p className="mb-1 flex items-center justify-center gap-1.5 font-display text-sm font-extrabold text-grape-ink">
-            <span aria-hidden="true">🌟</span> Pesan Poni
-          </p>
-          <ChibiGirl className="mx-auto -mb-2 w-[142px] drop-shadow-[0_12px_20px_rgba(109,63,224,0.18)]" />
-          <p className="font-display text-base leading-tight font-extrabold text-grape-ink">
-            Poni percaya kamu bisa!
-          </p>
-          <p className="mt-1 pb-4 text-[11.5px] leading-relaxed font-bold text-ink-soft">
-            Sedikit demi sedikit,
-            <br />
-            impianmu semakin dekat.
+      <div className="mt-auto p-3">
+        <div className="rounded-lg border bg-background p-4 text-center">
+          <PoniMascot className="mx-auto w-[104px]" />
+          <p className="mt-2 text-sm font-medium">Poni percaya kamu bisa</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Sedikit demi sedikit, impianmu semakin dekat.
           </p>
         </div>
       </div>
 
-      <div className="px-4 pt-1 pb-4">
+      <div className="border-t p-3">
         <Link
           href="/dashboard/pengaturan"
-          className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-extrabold transition ${
+          aria-current={pathname === "/dashboard/pengaturan" ? "page" : undefined}
+          className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
             pathname === "/dashboard/pengaturan"
-              ? "bg-lavender text-grape-ink"
-              : "text-ink-soft hover:bg-lavender/50 hover:text-grape-ink"
+              ? "bg-accent font-medium text-accent-foreground"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
           }`}
         >
-          <IconGear className="size-5 text-ink-muted" />
+          <IconGear className="size-4 shrink-0" />
           Pengaturan
         </Link>
       </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-14 left-0 h-24 w-full rounded-t-[50%] bg-lavender/60"
-      />
     </aside>
   );
 }
@@ -108,21 +90,24 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Menu utama"
-      className="fixed inset-x-3 bottom-3 z-40 rounded-[1.5rem] border border-grape/10 bg-white/95 px-2 py-2 shadow-float backdrop-blur lg:hidden"
+      className="fixed inset-x-3 bottom-3 z-40 rounded-xl border bg-card px-2 py-2 shadow-sm lg:hidden"
     >
       <ul className="flex items-center justify-around">
         {navItems.map(({ href, label, icon: Icon }) => {
           const active = pathname === href;
+
           return (
             <li key={href}>
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-w-[64px] flex-col items-center gap-1 rounded-2xl px-2 py-1.5 text-[10.5px] font-extrabold transition ${
-                  active ? "bg-lavender text-grape-ink" : "text-ink-muted"
+                className={`flex min-w-[64px] flex-col items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] transition-colors ${
+                  active
+                    ? "bg-accent font-medium text-accent-foreground"
+                    : "text-muted-foreground"
                 }`}
               >
-                <Icon className={`size-5 ${active ? "text-grape" : ""}`} />
+                <Icon className="size-4" />
                 {label}
               </Link>
             </li>

@@ -1,8 +1,18 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import type { GoalInput, GoalResult } from "@/app/dashboard/target/actions";
-import { IconClose, IconSparkle } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { formatNumber } from "@/lib/format";
 import type { Goal } from "@/lib/types";
 
@@ -19,7 +29,6 @@ type Props = {
 };
 
 export function GoalFormDialog({ goal, onClose, onSave }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const targetId = useId();
   const savedId = useId();
@@ -36,10 +45,6 @@ export function GoalFormDialog({ goal, onClose, onSave }: Props) {
   const [deadline, setDeadline] = useState(goal?.deadline?.slice(0, 10) ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    ref.current?.showModal();
-  }, []);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -77,63 +82,40 @@ export function GoalFormDialog({ goal, onClose, onSave }: Props) {
         return;
       }
 
-      ref.current?.close();
+      onClose();
     });
   }
 
   return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === ref.current) ref.current?.close();
-      }}
-      aria-labelledby={titleId}
-      className="m-auto w-[min(94vw,28rem)]"
-    >
-      <div className="animate-pop max-h-[88dvh] overflow-y-auto rounded-[1.75rem] border border-grape/10 bg-white p-5 shadow-float sm:p-6">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div>
-            <h2 id={titleId} className="font-display text-xl font-extrabold text-grape-ink">
-              {goal ? "Edit Target" : "Target Baru"}
-            </h2>
-            <p className="mt-0.5 text-xs font-semibold text-ink-soft">
-              {goal ? "Perbarui detail impianmu." : "Tentukan impian yang mau kamu kejar."}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => ref.current?.close()}
-            aria-label="Tutup dialog"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-ink-muted transition hover:bg-lavender hover:text-grape-ink"
-          >
-            <IconClose className="size-4" />
-          </button>
-        </div>
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-base font-medium">
+            {goal ? "Edit target" : "Target baru"}
+          </DialogTitle>
+          <DialogDescription>
+            {goal ? "Perbarui detail impianmu." : "Tentukan impian yang mau kamu kejar."}
+          </DialogDescription>
+        </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
-            <label
-              htmlFor={titleId + "-input"}
-              className="mb-1 block text-[11px] font-extrabold text-ink-soft"
-            >
+            <Label htmlFor={titleId} className="mb-1.5 text-xs text-muted-foreground">
               Nama target
-            </label>
-            <input
-              id={titleId + "-input"}
+            </Label>
+            <Input
+              id={titleId}
               name="title"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               maxLength={60}
               placeholder="Contoh: Tabungan Kamera"
-              className="w-full rounded-2xl border-2 border-transparent bg-cream-deep/70 px-3.5 py-2.5 text-sm font-semibold text-ink placeholder:font-medium placeholder:text-ink-muted/70 focus:border-grape/40 focus:bg-white focus:outline-none"
+              className="h-10"
             />
           </div>
 
           <fieldset>
-            <legend className="mb-1.5 block text-[11px] font-extrabold text-ink-soft">
-              Ikon
-            </legend>
+            <legend className="mb-1.5 text-xs text-muted-foreground">Ikon</legend>
             <div className="flex flex-wrap gap-1.5">
               {emojis.map((item) => (
                 <button
@@ -142,10 +124,10 @@ export function GoalFormDialog({ goal, onClose, onSave }: Props) {
                   onClick={() => setEmoji(item)}
                   aria-label={`Pilih ikon ${item}`}
                   aria-pressed={emoji === item}
-                  className={`grid size-9 place-items-center rounded-xl text-lg transition ${
+                  className={`grid size-8 place-items-center rounded-md border text-base transition-colors ${
                     emoji === item
-                      ? "bg-lavender ring-2 ring-grape"
-                      : "bg-cream-deep/60 hover:bg-lavender/60"
+                      ? "border-primary bg-accent"
+                      : "hover:bg-muted"
                   }`}
                 >
                   {item}
@@ -156,14 +138,11 @@ export function GoalFormDialog({ goal, onClose, onSave }: Props) {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label
-                htmlFor={targetId}
-                className="mb-1 block text-[11px] font-extrabold text-ink-soft"
-              >
+              <Label htmlFor={targetId} className="mb-1.5 text-xs text-muted-foreground">
                 Target tabungan
-              </label>
-              <div className="flex items-center gap-1.5 rounded-2xl border-2 border-transparent bg-cream-deep/70 px-3 py-2.5 focus-within:border-grape/40 focus-within:bg-white">
-                <span className="text-xs font-extrabold text-ink-muted">Rp</span>
+              </Label>
+              <div className="flex items-center gap-1.5 rounded-lg border bg-background px-3 focus-within:ring-2 focus-within:ring-ring/30">
+                <span className="text-xs text-muted-foreground">Rp</span>
                 <input
                   id={targetId}
                   name="target"
@@ -174,20 +153,17 @@ export function GoalFormDialog({ goal, onClose, onSave }: Props) {
                     setError(null);
                   }}
                   placeholder="0"
-                  className="tabular w-full min-w-0 bg-transparent text-sm font-extrabold text-grape-ink placeholder:text-ink-muted/60 focus:outline-none"
+                  className="tabular h-10 w-full min-w-0 bg-transparent text-sm font-medium outline-none placeholder:text-muted-foreground/60"
                 />
               </div>
             </div>
 
             <div>
-              <label
-                htmlFor={savedId}
-                className="mb-1 block text-[11px] font-extrabold text-ink-soft"
-              >
+              <Label htmlFor={savedId} className="mb-1.5 text-xs text-muted-foreground">
                 Dana terkumpul
-              </label>
-              <div className="flex items-center gap-1.5 rounded-2xl border-2 border-transparent bg-cream-deep/70 px-3 py-2.5 focus-within:border-grape/40 focus-within:bg-white">
-                <span className="text-xs font-extrabold text-ink-muted">Rp</span>
+              </Label>
+              <div className="flex items-center gap-1.5 rounded-lg border bg-background px-3 focus-within:ring-2 focus-within:ring-ring/30">
+                <span className="text-xs text-muted-foreground">Rp</span>
                 <input
                   id={savedId}
                   name="saved"
@@ -198,64 +174,48 @@ export function GoalFormDialog({ goal, onClose, onSave }: Props) {
                     setError(null);
                   }}
                   placeholder="0"
-                  className="tabular w-full min-w-0 bg-transparent text-sm font-extrabold text-grape-ink placeholder:text-ink-muted/60 focus:outline-none"
+                  className="tabular h-10 w-full min-w-0 bg-transparent text-sm font-medium outline-none placeholder:text-muted-foreground/60"
                 />
               </div>
             </div>
           </div>
-          <p className="-mt-2 text-[10.5px] font-bold text-ink-muted">
+          <p className="-mt-2 text-xs text-muted-foreground">
             Isi “Dana terkumpul” kalau target ini sudah punya tabungan sebelumnya.
           </p>
 
           <div>
-            <label
-              htmlFor={deadlineId}
-              className="mb-1 block text-[11px] font-extrabold text-ink-soft"
-            >
-              Tenggat <span className="font-bold text-ink-muted/80">(opsional)</span>
-            </label>
-            <input
+            <Label htmlFor={deadlineId} className="mb-1.5 text-xs text-muted-foreground">
+              Tenggat (opsional)
+            </Label>
+            <Input
               id={deadlineId}
               name="deadline"
               type="date"
               value={deadline}
               onChange={(event) => setDeadline(event.target.value)}
-              className="w-full rounded-2xl border-2 border-transparent bg-cream-deep/70 px-3.5 py-2.5 text-sm font-semibold text-ink focus:border-grape/40 focus:bg-white focus:outline-none"
+              className="h-10"
             />
           </div>
 
           {error ? (
-            <p
-              role="alert"
-              className="animate-pop rounded-xl bg-blush/80 px-3 py-2 text-[11.5px] font-extrabold text-rose-ink"
-            >
+            <p role="alert" className="rounded-md border bg-muted px-3 py-2 text-xs font-medium">
               {error}
             </p>
           ) : null}
 
-          <div className="flex gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={() => ref.current?.close()}
-              className="flex-1 rounded-pill bg-lavender/70 py-2.5 text-sm font-extrabold text-grape-ink transition hover:bg-lavender"
-            >
+          <DialogFooter className="-mx-4 -mb-4">
+            <Button type="button" variant="outline" onClick={onClose}>
               Batal
-            </button>
-            <button
-              type="submit"
-              disabled={isPending}
-              className="flex flex-[1.4] items-center justify-center gap-1.5 rounded-pill bg-gradient-to-r from-grape to-lilac py-2.5 text-sm font-extrabold text-white shadow-[0_14px_26px_-16px_rgba(109,63,224,0.9)] transition hover:brightness-105 disabled:cursor-progress disabled:opacity-80"
-            >
+            </Button>
+            <Button type="submit" disabled={isPending}>
               {isPending ? (
-                <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-              ) : (
-                <IconSparkle className="size-4" />
-              )}
-              {goal ? "Simpan Perubahan" : "Buat Target"}
-            </button>
-          </div>
+                <span className="size-3.5 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" />
+              ) : null}
+              {goal ? "Simpan perubahan" : "Buat target"}
+            </Button>
+          </DialogFooter>
         </form>
-      </div>
-    </dialog>
+      </DialogContent>
+    </Dialog>
   );
 }

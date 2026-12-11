@@ -1,17 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Nunito } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const baloo = Baloo_2({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-baloo",
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  variable: "--font-nunito",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -22,14 +15,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbf8ff",
+  themeColor: "#f7f5f0",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="id" className={`${baloo.variable} ${nunito.variable}`}>
+    <html lang="id" className={inter.variable}>
       <body>{children}</body>
     </html>
   );

@@ -95,7 +95,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
 
     setToast(
       payload.type === "deposit"
-        ? `Yeay! Poni senang, ${formatRupiah(payload.amount)} masuk ke ${target.title}.`
+        ? `${formatRupiah(payload.amount)} masuk ke ${target.title}.`
         : `${formatRupiah(payload.amount)} ditarik dari ${target.title}.`,
     );
 
@@ -103,18 +103,16 @@ export function DashboardView({ data }: { data: DashboardData }) {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="space-y-3 sm:space-y-4">
       <Topbar profile={data.profile} isDemo={data.isDemo} />
 
-      <div className="relative z-10 -mt-20 sm:-mt-24">
-        <StatCards
-          totalSaved={totalSaved}
-          monthlyDeposit={monthly.deposit}
-          goalCount={goals.length}
-          activeGoalTitle={activeGoal?.title ?? "Belum ada target"}
-          monthlyAverage={monthly.average}
-        />
-      </div>
+      <StatCards
+        totalSaved={totalSaved}
+        monthlyDeposit={monthly.deposit}
+        goalCount={goals.length}
+        activeGoalTitle={activeGoal?.title ?? "Belum ada target"}
+        monthlyAverage={monthly.average}
+      />
 
       <GoalCarousel
         goals={goals}
@@ -122,30 +120,27 @@ export function DashboardView({ data }: { data: DashboardData }) {
         onActiveChange={handleCarouselChange}
       />
 
-      <div className="grid items-start gap-4 sm:gap-5 xl:grid-cols-[1.45fr_1fr]">
-        <div className="min-w-0 space-y-4 sm:space-y-5">
+      <div className="grid items-start gap-3 sm:gap-4 xl:grid-cols-[1.6fr_1fr]">
+        <div className="min-w-0 space-y-3 sm:space-y-4">
           <ProgressChart goal={viewedGoal} transactions={transactions} />
           <TransactionHistory transactions={transactions} />
         </div>
 
-        <div className="min-w-0 space-y-4 sm:space-y-5">
+        <div className="min-w-0 space-y-3 sm:space-y-4">
           <OtherGoals goals={goals} activeGoalId={viewedGoal?.id ?? activeGoalId} />
           {goals.length > 0 ? (
-            <AddTransaction
-              goals={goals}
-              initialGoalId={activeGoalId}
-              onSave={handleSave}
-            />
+            <AddTransaction goals={goals} initialGoalId={activeGoalId} onSave={handleSave} />
           ) : null}
         </div>
       </div>
 
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 lg:bottom-6">
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 lg:bottom-6"
+      >
         {toast ? (
-          <p className="animate-pop flex items-center gap-2 rounded-pill bg-grape-ink px-4 py-2.5 text-xs font-extrabold text-white shadow-float">
-            <span className="grid size-5 place-items-center rounded-full bg-mint-deep">
-              <IconCheck className="size-3" />
-            </span>
+          <p className="animate-pop flex items-center gap-2 rounded-lg bg-foreground px-4 py-2.5 text-xs font-medium text-background shadow-lg">
+            <IconCheck className="size-3.5" />
             {toast}
           </p>
         ) : null}

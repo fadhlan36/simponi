@@ -9,60 +9,56 @@ export function TransactionHistory({ transactions }: { transactions: Transaction
   const recent = transactions.slice(0, 3);
 
   return (
-    <section className="rounded-[1.6rem] border border-grape/10 bg-white p-4 shadow-soft sm:p-5">
+    <section className="rounded-xl border bg-card p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-grape-ink sm:text-lg">
-          <span aria-hidden="true" className="text-grape">
-            <IconHistory className="size-5" />
-          </span>
-          Riwayat Transaksi
+        <h2 className="flex items-center gap-2 text-sm font-medium">
+          <IconHistory className="size-4 text-muted-foreground" />
+          Riwayat transaksi
         </h2>
         <Link
           href="/dashboard/riwayat"
-          className="group inline-flex items-center gap-1 text-[11.5px] font-extrabold text-grape hover:text-grape-deep"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
-          Lihat Semua
-          <IconArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
+          Lihat semua
+          <IconArrowRight className="size-3.5" />
         </Link>
       </div>
 
       {recent.length === 0 ? (
-        <p className="rounded-2xl bg-cream-deep/50 px-4 py-6 text-center text-xs font-bold text-ink-muted">
-          Belum ada transaksi. Yuk mulai menabung hari ini!
+        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-xs text-muted-foreground">
+          Belum ada transaksi.
         </p>
       ) : (
-        <ul className="divide-y divide-lavender">
+        <ul className="divide-y">
           {recent.map((tx) => {
             const deposit = tx.type === "deposit";
+
             return (
               <li key={tx.id} className="flex items-center gap-3 py-3">
                 <span
                   aria-hidden="true"
-                  className={`grid size-11 shrink-0 place-items-center rounded-full ${
-                    deposit ? "bg-mint text-mint-ink" : "bg-blush text-rose-ink"
+                  className={`grid size-9 shrink-0 place-items-center rounded-md ${
+                    deposit
+                      ? "bg-accent text-accent-foreground"
+                      : "bg-muted text-muted-foreground"
                   }`}
                 >
-                  {deposit ? <IconArrowUp className="size-5" /> : <IconArrowDown className="size-5" />}
+                  {deposit ? <IconArrowUp className="size-4" /> : <IconArrowDown className="size-4" />}
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-extrabold text-grape-ink">
-                    {deposit ? "Menambahkan tabungan" : "Menarik tabungan"}
+                  <p className="truncate text-sm font-medium">
+                    {deposit ? "Setoran" : "Penarikan"}
                   </p>
-                  <p className="truncate text-[11px] font-bold text-ink-muted">
+                  <p className="truncate text-xs text-muted-foreground">
                     {formatDate(tx.createdAt)}
-                    {tx.note ? (
-                      <>
-                        <span aria-hidden="true"> • </span>
-                        Catatan: {tx.note}
-                      </>
-                    ) : null}
+                    {tx.note ? ` · ${tx.note}` : ""}
                   </p>
                 </div>
 
                 <p
-                  className={`tabular shrink-0 text-sm font-extrabold sm:text-base ${
-                    deposit ? "text-mint-ink" : "text-rose-ink"
+                  className={`tabular shrink-0 text-sm font-medium ${
+                    deposit ? "text-primary" : "text-muted-foreground"
                   }`}
                 >
                   {deposit ? "+" : "−"}

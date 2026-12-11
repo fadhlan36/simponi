@@ -38,6 +38,9 @@ const periodOptions: { id: Period; label: string }[] = [
   { id: "all", label: "Semua" },
 ];
 
+const selectClass =
+  "h-9 rounded-lg border bg-card px-2.5 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none";
+
 export function HistoryView({ items, goals, now }: Props) {
   const [rows, setRows] = useState(items);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
@@ -91,7 +94,10 @@ export function HistoryView({ items, goals, now }: Props) {
   const yesterdayKey = localDayKey(new Date(now - DAY).toISOString());
 
   const groups = useMemo(() => {
-    const map = new Map<string, { key: string; label: string; count: number; items: HistoryItem[] }>();
+    const map = new Map<
+      string,
+      { key: string; label: string; count: number; items: HistoryItem[] }
+    >();
 
     for (const item of filtered.slice(0, visible)) {
       const key = localDayKey(item.createdAt);
@@ -104,7 +110,11 @@ export function HistoryView({ items, goals, now }: Props) {
       }
 
       const label =
-        key === todayKey ? "Hari ini" : key === yesterdayKey ? "Kemarin" : formatDate(item.createdAt);
+        key === todayKey
+          ? "Hari ini"
+          : key === yesterdayKey
+            ? "Kemarin"
+            : formatDate(item.createdAt);
 
       map.set(key, { key, label, count: 1, items: [item] });
     }
@@ -136,36 +146,25 @@ export function HistoryView({ items, goals, now }: Props) {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      <header className="relative overflow-hidden rounded-[1.75rem] border border-grape/10 bg-gradient-to-br from-[#EFE8FF] via-[#F8F0FF] to-[#FFE6F3] p-5 shadow-soft sm:p-6">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-8 right-10 size-24 rounded-full bg-white/50 blur-2xl" />
-          <span className="absolute top-5 right-6 text-lg opacity-70">✨</span>
-        </div>
-
-        <div className="relative">
-          <p className="text-[10px] font-extrabold tracking-[0.2em] text-ink-muted uppercase">
-            Simponi
-          </p>
-          <h1 className="mt-1 font-display text-2xl font-extrabold text-grape-ink sm:text-3xl">
-            Riwayat
-          </h1>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-ink-soft">
-            <span>{filtered.length} transaksi</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-mint-ink">{formatRupiah(totals.deposit)} masuk</span>
-            <span aria-hidden="true">·</span>
-            <span className="text-rose-ink">{formatRupiah(totals.withdraw)} keluar</span>
-          </p>
-        </div>
+    <div className="space-y-3 sm:space-y-4">
+      <header className="rounded-xl border bg-card p-5">
+        <p className="text-xs font-medium text-muted-foreground">Simponi</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">Riwayat</h1>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <span>{filtered.length} transaksi</span>
+          <span aria-hidden="true">·</span>
+          <span className="text-foreground">{formatRupiah(totals.deposit)} masuk</span>
+          <span aria-hidden="true">·</span>
+          <span>{formatRupiah(totals.withdraw)} keluar</span>
+        </p>
       </header>
 
-      <section className="rounded-[1.6rem] border border-grape/10 bg-white p-3 shadow-soft sm:p-4">
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+      <section className="rounded-xl border bg-card p-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div
             role="group"
             aria-label="Jenis transaksi"
-            className="flex rounded-pill bg-lavender/70 p-1"
+            className="flex rounded-lg bg-muted p-0.5"
           >
             {typeOptions.map((option) => (
               <button
@@ -176,10 +175,10 @@ export function HistoryView({ items, goals, now }: Props) {
                   setVisible(PAGE_SIZE);
                 }}
                 aria-pressed={typeFilter === option.id}
-                className={`flex-1 rounded-pill px-3 py-1.5 text-[11px] font-extrabold transition sm:px-4 ${
+                className={`flex-1 rounded-md px-3 py-1.5 text-xs transition-colors ${
                   typeFilter === option.id
-                    ? "bg-grape text-white shadow-[0_8px_16px_-12px_rgba(109,63,224,0.9)]"
-                    : "text-ink-soft hover:text-grape-ink"
+                    ? "bg-card font-medium shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {option.label}
@@ -198,7 +197,7 @@ export function HistoryView({ items, goals, now }: Props) {
                 setGoalFilter(event.target.value);
                 setVisible(PAGE_SIZE);
               }}
-              className="min-w-0 flex-1 rounded-2xl border-2 border-transparent bg-cream-deep/70 px-3 py-2 text-[11px] font-extrabold text-grape-ink focus:border-grape/40 focus:bg-white focus:outline-none"
+              className={`${selectClass} min-w-0 flex-1`}
             >
               <option value="all">Semua target</option>
               {goals.map((goal) => (
@@ -218,7 +217,7 @@ export function HistoryView({ items, goals, now }: Props) {
                 setPeriod(event.target.value as Period);
                 setVisible(PAGE_SIZE);
               }}
-              className="rounded-2xl border-2 border-transparent bg-cream-deep/70 px-3 py-2 text-[11px] font-extrabold text-grape-ink focus:border-grape/40 focus:bg-white focus:outline-none"
+              className={selectClass}
             >
               {periodOptions.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -231,31 +230,27 @@ export function HistoryView({ items, goals, now }: Props) {
       </section>
 
       {groups.length === 0 ? (
-        <section className="rounded-[1.6rem] border border-dashed border-grape/25 bg-white/70 px-6 py-10 text-center">
-          <IconHistory className="mx-auto size-7 text-lilac" />
-          <p className="mt-2 font-display text-base font-extrabold text-grape-ink">
-            Belum ada transaksi
-          </p>
-          <p className="mx-auto mt-1 max-w-sm text-xs font-semibold text-ink-muted">
+        <section className="rounded-xl border border-dashed bg-card px-6 py-10 text-center">
+          <IconHistory className="mx-auto size-6 text-muted-foreground" />
+          <p className="mt-2 text-sm font-medium">Belum ada transaksi</p>
+          <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
             {rows.length > 0
-              ? "Tidak ada transaksi yang cocok dengan filter ini. Coba ubah periode atau target."
+              ? "Tidak ada transaksi yang cocok dengan filter ini."
               : "Catat setoran pertamamu dari halaman Beranda."}
           </p>
         </section>
       ) : (
-        <section className="rounded-[1.6rem] border border-grape/10 bg-white p-4 shadow-soft sm:p-5">
+        <section className="rounded-xl border bg-card p-4">
           {groups.map((group) => (
             <div key={group.key} className="mb-4 last:mb-0">
-              <div className="flex items-center justify-between border-b border-lavender pb-1.5">
-                <p className="text-[11px] font-extrabold tracking-wide text-ink-muted uppercase">
+              <div className="flex items-center justify-between border-b pb-1.5">
+                <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
                   {group.label}
                 </p>
-                <p className="text-[11px] font-bold text-ink-muted">
-                  {group.count} transaksi
-                </p>
+                <p className="text-[11px] text-muted-foreground">{group.count} transaksi</p>
               </div>
 
-              <ul className="divide-y divide-lavender/70">
+              <ul className="divide-y">
                 {group.items.map((item) => {
                   const deposit = item.type === "deposit";
 
@@ -263,8 +258,10 @@ export function HistoryView({ items, goals, now }: Props) {
                     <li key={item.id} className="flex items-center gap-3 py-3">
                       <span
                         aria-hidden="true"
-                        className={`grid size-10 shrink-0 place-items-center rounded-full ${
-                          deposit ? "bg-mint text-mint-ink" : "bg-blush text-rose-ink"
+                        className={`grid size-9 shrink-0 place-items-center rounded-md ${
+                          deposit
+                            ? "bg-accent text-accent-foreground"
+                            : "bg-muted text-muted-foreground"
                         }`}
                       >
                         {deposit ? (
@@ -275,11 +272,11 @@ export function HistoryView({ items, goals, now }: Props) {
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-extrabold text-grape-ink">
+                        <p className="truncate text-sm font-medium">
                           <span aria-hidden="true">{item.goalEmoji}</span> {item.goalTitle}
                         </p>
                         <p
-                          className="truncate text-[11px] font-bold text-ink-muted"
+                          className="truncate text-xs text-muted-foreground"
                           title={item.note ?? undefined}
                         >
                           {deposit ? "Setoran" : "Penarikan"} · {formatTime(item.createdAt)}
@@ -288,8 +285,8 @@ export function HistoryView({ items, goals, now }: Props) {
                       </div>
 
                       <p
-                        className={`tabular shrink-0 text-sm font-extrabold sm:text-base ${
-                          deposit ? "text-mint-ink" : "text-rose-ink"
+                        className={`tabular shrink-0 text-sm font-medium ${
+                          deposit ? "text-primary" : "text-muted-foreground"
                         }`}
                       >
                         {deposit ? "+" : "−"}
@@ -300,7 +297,7 @@ export function HistoryView({ items, goals, now }: Props) {
                         type="button"
                         onClick={() => openDelete(item)}
                         aria-label={`Hapus transaksi ${deposit ? "setoran" : "penarikan"} ${formatRupiah(item.amount)} di ${item.goalTitle}`}
-                        className="grid size-8 shrink-0 place-items-center rounded-full text-ink-muted transition hover:bg-blush hover:text-rose-ink"
+                        className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                       >
                         <IconTrash className="size-4" />
                       </button>
@@ -315,7 +312,7 @@ export function HistoryView({ items, goals, now }: Props) {
             <button
               type="button"
               onClick={() => setVisible((previous) => previous + PAGE_SIZE)}
-              className="mt-2 w-full rounded-pill bg-lavender/70 py-2.5 text-xs font-extrabold text-grape-ink transition hover:bg-lavender"
+              className="mt-2 w-full rounded-lg border py-2 text-xs transition-colors hover:bg-muted"
             >
               Tampilkan {Math.min(PAGE_SIZE, filtered.length - visible)} transaksi lagi
             </button>
@@ -347,10 +344,8 @@ export function HistoryView({ items, goals, now }: Props) {
         className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 lg:bottom-6"
       >
         {toast ? (
-          <p className="animate-pop flex items-center gap-2 rounded-pill bg-grape-ink px-4 py-2.5 text-xs font-extrabold text-white shadow-float">
-            <span className="grid size-5 place-items-center rounded-full bg-mint-deep">
-              <IconCheck className="size-3" />
-            </span>
+          <p className="animate-pop flex items-center gap-2 rounded-lg bg-foreground px-4 py-2.5 text-xs font-medium text-background shadow-lg">
+            <IconCheck className="size-3.5" />
             {toast}
           </p>
         ) : null}
