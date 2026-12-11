@@ -38,6 +38,17 @@ export function formatShortDate(iso: string) {
   });
 }
 
+export function formatTime(iso: string) {
+  return new Date(iso).toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function localDayKey(iso: string) {
+  return new Date(iso).toLocaleDateString("en-CA");
+}
+
 export function formatMonthYear(iso: string) {
   return new Date(iso).toLocaleDateString("id-ID", {
     month: "long",

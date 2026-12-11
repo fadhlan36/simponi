@@ -18,27 +18,15 @@ export function Topbar({ profile, isDemo }: { profile: Profile; isDemo: boolean 
   return (
     <header className="relative overflow-hidden rounded-[2rem] border border-grape/10">
       <HeaderScene className="absolute inset-0 h-full w-full" />
-      <div className="relative flex flex-wrap items-start justify-between gap-4 px-5 pt-5 pb-24 sm:px-7 sm:pt-7">
-        <div className="min-w-0">
-          <div className="mb-3 flex items-center gap-2 lg:hidden">
-            <PiggyMascot className="w-10" />
-            <span className="font-display text-lg font-extrabold text-grape-ink">
-              Simponi
-            </span>
-          </div>
-          <h1 className="flex flex-wrap items-center gap-2 font-display text-[1.7rem] leading-tight font-extrabold text-grape-ink sm:text-[2.1rem]">
-            Halo, {profile.name}!
-            <span aria-hidden="true" className="animate-wiggle inline-block">
-              👋
-            </span>
-          </h1>
-          <p className="mt-1.5 flex items-center gap-1.5 text-sm font-bold text-ink-soft">
-            Terus konsisten menabung ya!
-            <IconSparkle className="size-4 text-peach-deep" />
-          </p>
+      <div className="relative flex flex-wrap items-start gap-x-3 gap-y-3 px-5 pt-5 pb-24 sm:px-7 sm:pt-7">
+        <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
+          <PiggyMascot className="w-9 shrink-0" />
+          <span className="truncate font-display text-lg font-extrabold text-grape-ink">
+            Simponi
+          </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5 lg:order-2 lg:ml-auto">
           {isDemo ? (
             <span className="hidden rounded-pill bg-white/80 px-3 py-1.5 text-[11px] font-extrabold text-grape-ink shadow-soft backdrop-blur sm:inline-flex">
               Mode Demo
@@ -90,6 +78,19 @@ export function Topbar({ profile, isDemo }: { profile: Profile; isDemo: boolean 
               </form>
             </div>
           </details>
+        </div>
+
+        <div className="w-full min-w-0 lg:order-1 lg:w-auto lg:flex-1">
+          <h1 className="font-display text-[1.7rem] leading-tight font-extrabold break-words text-grape-ink sm:text-[2.1rem]">
+            Halo, {profile.name}!{" "}
+            <span aria-hidden="true" className="animate-wiggle inline-block">
+              👋
+            </span>
+          </h1>
+          <p className="mt-1.5 flex items-center gap-1.5 text-sm font-bold text-ink-soft">
+            Terus konsisten menabung ya!
+            <IconSparkle className="size-4 shrink-0 text-peach-deep" />
+          </p>
         </div>
       </div>
     </header>
