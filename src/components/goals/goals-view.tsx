@@ -8,7 +8,7 @@ import {
   type GoalResult,
 } from "@/app/dashboard/target/actions";
 import { ChibiGirl } from "@/components/characters";
-import { ConfirmDialog } from "@/components/goals/confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { GoalCard } from "@/components/goals/goal-card";
 import { GoalFormDialog } from "@/components/goals/goal-form-dialog";
 import { IconCheck, IconPlus } from "@/components/icons";

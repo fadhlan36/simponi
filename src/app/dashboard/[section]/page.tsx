@@ -4,11 +4,6 @@ import { ChibiGirl } from "@/components/characters";
 import { IconArrowRight, IconSparkle } from "@/components/icons";
 
 const sections = {
-  riwayat: {
-    title: "Riwayat",
-    description:
-      "Catatan lengkap setiap setoran dan penarikan, biar kamu bisa lihat perjalanan tabunganmu.",
-  },
   profil: {
     title: "Profil",
     description: "Atur nama, foto, dan info akun kamu.",
