@@ -32,17 +32,24 @@ export async function getDashboardData(session: Session): Promise<DashboardData>
 
   const supabase = await createServerSupabase();
 
-  const [{ data: goalRows }, { data: transactionRows }] = await Promise.all([
-    supabase
-      .from("goals")
-      .select(GOAL_SELECT)
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("transactions")
-      .select("id, goal_id, type, amount, note, created_at")
-      .order("created_at", { ascending: false })
-      .limit(60),
-  ]);
+  // profil, target, dan transaksi diambil paralel — satu round trip, bukan tiga.
+  const [{ data: profileRow }, { data: goalRows }, { data: transactionRows }] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("full_name, avatar_url")
+        .eq("id", session.user.id)
+        .maybeSingle(),
+      supabase
+        .from("goals")
+        .select(GOAL_SELECT)
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("transactions")
+        .select("id, goal_id, type, amount, note, created_at")
+        .order("created_at", { ascending: false })
+        .limit(60),
+    ]);
 
   const goals: Goal[] = ((goalRows ?? []) as GoalRow[]).map(mapGoalRow);
 
@@ -64,9 +71,9 @@ export async function getDashboardData(session: Session): Promise<DashboardData>
   return {
     profile: {
       id: session.user.id,
-      name: session.user.name,
+      name: profileRow?.full_name || session.user.name,
       email: session.user.email,
-      avatarUrl: session.user.avatarUrl,
+      avatarUrl: profileRow?.avatar_url ?? null,
     },
     goals,
     transactions,

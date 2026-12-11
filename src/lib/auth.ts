@@ -19,9 +19,19 @@ export type Session = {
   isDemo: boolean;
 };
 
+function nameFromEmail(email: string) {
+  const raw = email.split("@")[0] || "Sahabat Simponi";
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
+type Claims = { sub?: string; email?: string };
+
 /**
- * Di-cache per request: layout dan page sama-sama membutuhkan sesi,
- * tanpa cache keduanya menembak Supabase Auth dua kali.
+ * Di-cache per request supaya layout dan page tidak menembak auth dua kali.
+ *
+ * Verifikasi memakai getClaims(): kalau project memakai asymmetric JWT key,
+ * tanda tangan diverifikasi lokal (≈1ms) tanpa round trip ke Supabase.
+ * Fallback ke getUser() hanya saat token kedaluwarsa atau key masih symmetric.
  */
 export const getSession = cache(async (): Promise<Session | null> => {
   if (!isSupabaseConfigured) {
@@ -41,27 +51,35 @@ export const getSession = cache(async (): Promise<Session | null> => {
   }
 
   const supabase = await createServerSupabase();
+
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const claims = claimsData?.claims as Claims | undefined;
+
+  if (claims?.sub) {
+    const email = claims.email ?? "";
+    return {
+      user: {
+        id: claims.sub,
+        email,
+        name: nameFromEmail(email),
+        avatarUrl: null,
+      },
+      isDemo: false,
+    };
+  }
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, avatar_url")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  const rawName =
-    profile?.full_name || user.email?.split("@")[0] || "Sahabat Simponi";
-
   return {
     user: {
       id: user.id,
-      name: rawName.charAt(0).toUpperCase() + rawName.slice(1),
       email: user.email ?? "",
-      avatarUrl: profile?.avatar_url ?? null,
+      name: nameFromEmail(user.email ?? ""),
+      avatarUrl: null,
     },
     isDemo: false,
   };
