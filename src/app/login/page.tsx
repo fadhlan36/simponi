@@ -57,11 +57,12 @@ export default async function LoginPage() {
         <section className="w-full">
           <div className="mx-auto w-full max-w-[420px] rounded-xl border bg-card p-6 sm:p-7">
             <div className="mb-6 flex items-center gap-3 lg:hidden">
-              <PiggyMascot className="w-10" />
-              <div>
+              <PiggyMascot className="w-9 shrink-0" />
+              <div className="min-w-0 flex-1">
                 <p className="font-semibold">Simponi</p>
                 <p className="text-xs text-muted-foreground">Teman nabungmu</p>
               </div>
+              <PoniMascot className="w-12 shrink-0" />
             </div>
 
             <div className="mb-6">
