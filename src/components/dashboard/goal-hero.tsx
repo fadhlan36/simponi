@@ -33,26 +33,30 @@ export function GoalHero({ goal }: { goal: Goal | null }) {
         </div>
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs text-muted-foreground">
-                <span
-                  aria-hidden="true"
-                  className={`size-1.5 rounded-full ${done ? "bg-primary" : "bg-primary/60"}`}
-                />
-                {done ? "Tercapai" : "Berjalan"}
-              </span>
-              <h2 className="truncate text-sm font-medium text-muted-foreground">
-                {goal.title}
-              </h2>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs text-muted-foreground">
+                  <span
+                    aria-hidden="true"
+                    className={`size-1.5 rounded-full ${done ? "bg-primary" : "bg-primary/60"}`}
+                  />
+                  {done ? "Tercapai" : "Berjalan"}
+                </span>
+                <h2 className="truncate text-sm font-medium text-muted-foreground">
+                  {goal.title}
+                </h2>
+              </div>
+
+              {goal.deadline ? (
+                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <IconCalendar className="size-3.5" />
+                  {formatDate(goal.deadline)} · ± {months} bulan lagi
+                </p>
+              ) : null}
             </div>
 
-            {goal.deadline ? (
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <IconCalendar className="size-3.5" />
-                {formatDate(goal.deadline)} · ± {months} bulan lagi
-              </p>
-            ) : null}
+            <PoniMascot className="w-[68px] shrink-0 lg:hidden" />
           </div>
 
           <p className="mt-2 flex flex-wrap items-baseline gap-1.5">
