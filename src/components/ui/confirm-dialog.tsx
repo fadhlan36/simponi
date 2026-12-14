@@ -53,9 +53,13 @@ export function ConfirmDialog({
           <Button variant="outline" onClick={onCancel} disabled={pending}>
             Batal
           </Button>
-          <Button onClick={onConfirm} disabled={pending}>
+          <Button
+            onClick={onConfirm}
+            disabled={pending}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          >
             {pending ? (
-              <span className="size-3.5 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" />
+              <span className="size-3.5 animate-spin rounded-full border-2 border-destructive-foreground/30 border-t-destructive-foreground" />
             ) : null}
             {confirmLabel}
           </Button>

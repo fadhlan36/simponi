@@ -234,6 +234,15 @@ export function IconEdit(props: IconProps) {
   );
 }
 
+export function IconTrend(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4 16.5 9.2 11l3.2 3.2L20 6.8" />
+      <path d="M15.4 6.8H20v4.6" />
+    </svg>
+  );
+}
+
 export function IconTrash(props: IconProps) {
   return (
     <svg {...base(props)}>

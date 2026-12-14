@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { formatPercent, formatRupiah } from "@/lib/format";
-import { buildSeries, ranges, type Range } from "@/lib/series";
+import { IconTrend } from "@/components/icons";
+import { formatPercent, formatRupiah, percentOf } from "@/lib/format";
+import { buildOverallSeries, ranges, type Range } from "@/lib/series";
 import type { Goal, Transaction } from "@/lib/types";
 
 const HEIGHT = 232;
@@ -30,18 +31,22 @@ function useWidth<T extends HTMLElement>() {
 }
 
 export function ProgressChart({
-  goal,
+  goals,
   transactions,
 }: {
-  goal: Goal | null;
+  goals: Goal[];
   transactions: Transaction[];
 }) {
   const [range, setRange] = useState<Range>("30D");
   const { ref, width } = useWidth<HTMLDivElement>();
 
+  const totalSaved = goals.reduce((sum, goal) => sum + goal.savedAmount, 0);
+  const totalTarget = goals.reduce((sum, goal) => sum + goal.targetAmount, 0);
+  const totalPercent = percentOf(totalSaved, totalTarget);
+
   const points = useMemo(
-    () => buildSeries(transactions, goal, range),
-    [transactions, goal, range],
+    () => buildOverallSeries(transactions, goals, range),
+    [transactions, goals, range],
   );
 
   const innerWidth = Math.max(width - PAD.left - PAD.right, 10);
@@ -74,12 +79,15 @@ export function ProgressChart({
     <section className="min-w-0 rounded-xl border bg-card p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-sm font-medium">Grafik progres</h2>
-          {goal ? (
-            <p className="truncate text-xs text-muted-foreground">
-              {goal.emoji} {goal.title}
-            </p>
-          ) : null}
+          <h2 className="flex items-center gap-2 text-sm font-medium">
+            <IconTrend className="size-4 text-muted-foreground" />
+            Grafik progres
+          </h2>
+          <p className="truncate text-xs text-muted-foreground">
+            {goals.length > 0
+              ? `Semua target · ${formatRupiah(totalSaved)} / ${formatRupiah(totalTarget)}`
+              : "Belum ada target"}
+          </p>
         </div>
 
         <div role="group" aria-label="Rentang waktu" className="flex rounded-lg border p-0.5">
@@ -101,14 +109,14 @@ export function ProgressChart({
         </div>
       </div>
 
-      {goal && points.length > 1 ? (
+      {goals.length > 0 && points.length > 1 ? (
         <div ref={ref} className="w-full min-w-0">
           <svg
             viewBox={`0 0 ${width} ${HEIGHT}`}
             style={{ width: "100%", height: HEIGHT }}
             className="block overflow-visible"
             role="img"
-            aria-label={`Grafik progres ${goal.title} dalam ${range}: dari ${formatPercent(points[0].value)} ke ${formatPercent(last.value)}. Tersimpan ${formatRupiah(goal.savedAmount)} dari ${formatRupiah(goal.targetAmount)}.`}
+            aria-label={`Grafik progres semua target dalam ${range}: dari ${formatPercent(points[0].value)} ke ${formatPercent(last.value)}. Tersimpan ${formatRupiah(totalSaved)} dari ${formatRupiah(totalTarget)} (${formatPercent(totalPercent)}).`}
           >
             {TICKS.map((tick) => (
               <g key={tick}>
@@ -193,9 +201,10 @@ export function ProgressChart({
       ) : (
         <div className="grid min-h-[190px] place-items-center rounded-lg border border-dashed px-6 py-8 text-center">
           <div>
+            <IconTrend className="mx-auto mb-2 size-5 text-muted-foreground" />
             <p className="text-sm font-medium">Belum ada setoran di periode ini</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {goal
+              {goals.length > 0
                 ? "Catat setoran pertama lewat panel Tambah transaksi."
                 : "Buat target dulu, lalu catat setoran pertamamu di sini."}
             </p>
