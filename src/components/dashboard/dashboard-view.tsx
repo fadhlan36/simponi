@@ -1,42 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createTransaction, type ActionResult } from "@/app/dashboard/actions";
 import { AddTransaction, type NewTransaction } from "@/components/dashboard/add-transaction";
-import { GoalCarousel } from "@/components/dashboard/goal-carousel";
-import { OtherGoals } from "@/components/dashboard/other-goals";
+import { GoalsOverview } from "@/components/dashboard/goals-overview";
 import { ProgressChart } from "@/components/dashboard/progress-chart";
 import { StatCards } from "@/components/dashboard/stat-cards";
 import { Topbar } from "@/components/dashboard/topbar";
 import { TransactionHistory } from "@/components/dashboard/transaction-history";
 import { IconCheck } from "@/components/icons";
 import { formatRupiah } from "@/lib/format";
-import type { DashboardData, Goal, Transaction } from "@/lib/types";
+import type { DashboardData, Transaction } from "@/lib/types";
 
 export function DashboardView({ data }: { data: DashboardData }) {
   const [goals, setGoals] = useState(data.goals);
   const [transactions, setTransactions] = useState(data.transactions);
-  const [monthly, setMonthly] = useState({
-    deposit: data.monthlyDeposit,
-    average: data.monthlyAverage,
-  });
+  const [monthlyAverage, setMonthlyAverage] = useState(data.monthlyAverage);
   const [toast, setToast] = useState<string | null>(null);
-  const [viewedGoalId, setViewedGoalId] = useState(data.activeGoalId);
 
   const activeGoalId = data.activeGoalId;
   const activeGoal = useMemo(
     () => goals.find((goal) => goal.id === activeGoalId) ?? goals[0] ?? null,
     [goals, activeGoalId],
   );
-
-  const viewedGoal = useMemo(
-    () => goals.find((goal) => goal.id === viewedGoalId) ?? activeGoal,
-    [goals, viewedGoalId, activeGoal],
-  );
-
-  const handleCarouselChange = useCallback((goal: Goal) => {
-    setViewedGoalId(goal.id);
-  }, []);
 
   const totalSaved = goals.reduce((sum, goal) => sum + goal.savedAmount, 0);
 
@@ -87,10 +73,7 @@ export function DashboardView({ data }: { data: DashboardData }) {
     );
 
     if (payload.type === "deposit") {
-      setMonthly((previous) => ({
-        deposit: previous.deposit + payload.amount,
-        average: previous.average + Math.round(payload.amount / 12),
-      }));
+      setMonthlyAverage((previous) => previous + Math.round(payload.amount / 12));
     }
 
     setToast(
@@ -108,26 +91,18 @@ export function DashboardView({ data }: { data: DashboardData }) {
 
       <StatCards
         totalSaved={totalSaved}
-        monthlyDeposit={monthly.deposit}
         goalCount={goals.length}
-        activeGoalTitle={activeGoal?.title ?? "Belum ada target"}
-        monthlyAverage={monthly.average}
-      />
-
-      <GoalCarousel
-        goals={goals}
-        initialGoalId={activeGoalId}
-        onActiveChange={handleCarouselChange}
+        monthlyAverage={monthlyAverage}
       />
 
       <div className="grid items-start gap-3 sm:gap-4 xl:grid-cols-[1.6fr_1fr]">
         <div className="min-w-0 space-y-3 sm:space-y-4">
-          <ProgressChart goal={viewedGoal} transactions={transactions} />
+          <ProgressChart goals={goals} transactions={transactions} />
           <TransactionHistory transactions={transactions} />
         </div>
 
         <div className="min-w-0 space-y-3 sm:space-y-4">
-          <OtherGoals goals={goals} activeGoalId={viewedGoal?.id ?? activeGoalId} />
+          <GoalsOverview goals={goals} />
           {goals.length > 0 ? (
             <AddTransaction goals={goals} initialGoalId={activeGoalId} onSave={handleSave} />
           ) : null}

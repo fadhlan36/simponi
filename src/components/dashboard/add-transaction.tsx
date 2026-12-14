@@ -89,7 +89,10 @@ export function AddTransaction({ goals, initialGoalId, onSave }: Props) {
     <section className="rounded-xl border bg-card p-4">
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-sm font-medium">Tambah transaksi</h2>
+          <h2 className="flex items-center gap-2 text-sm font-medium">
+            <IconPlus className="size-4 text-muted-foreground" />
+            Tambah transaksi
+          </h2>
           <p className="truncate text-xs text-muted-foreground">
             {selected
               ? `${type === "deposit" ? "Masuk ke" : "Diambil dari"} ${selected.title}`

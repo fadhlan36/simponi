@@ -14,46 +14,46 @@ export const ranges: { id: Range; label: string; days: number }[] = [
 
 export type SeriesPoint = { label: string; value: number };
 
-export function buildSeries(
+export function buildOverallSeries(
   transactions: Transaction[],
-  goal: Goal | null,
+  goals: Goal[],
   range: Range,
 ): SeriesPoint[] {
-  if (!goal) return [];
+  const totalTarget = goals.reduce((sum, goal) => sum + goal.targetAmount, 0);
+  if (totalTarget <= 0) return [];
 
+  const totalSaved = goals.reduce((sum, goal) => sum + goal.savedAmount, 0);
   const days = ranges.find((item) => item.id === range)?.days ?? 30;
   const cutoff = Date.now() - days * DAY;
+  const goalIds = new Set(goals.map((goal) => goal.id));
 
-  const deposits = transactions
-    .filter((tx) => tx.type === "deposit" && (!tx.goalId || tx.goalId === goal.id))
+  const entries = transactions
+    .filter((tx) => tx.goalId && goalIds.has(tx.goalId))
+    .filter((tx) => new Date(tx.createdAt).getTime() >= cutoff)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
-  const baseline = deposits
-    .filter((tx) => new Date(tx.createdAt).getTime() < cutoff)
-    .reduce((sum, tx) => sum + tx.amount, 0);
+  const delta = (tx: Transaction) => (tx.type === "deposit" ? tx.amount : -tx.amount);
+  const inRange = entries.reduce((sum, tx) => sum + delta(tx), 0);
+  const baseline = Math.max(0, totalSaved - inRange);
 
   const points: SeriesPoint[] = [
     {
       label: formatShortDate(new Date(cutoff).toISOString()),
-      value: percentOf(baseline, goal.targetAmount),
+      value: percentOf(baseline, totalTarget),
     },
   ];
 
   let running = baseline;
-  for (const tx of deposits) {
-    if (new Date(tx.createdAt).getTime() < cutoff) continue;
-    running += tx.amount;
+  for (const tx of entries) {
+    running += delta(tx);
     points.push({
       label: formatShortDate(tx.createdAt),
-      value: percentOf(running, goal.targetAmount),
+      value: percentOf(running, totalTarget),
     });
   }
 
   if (points.length === 1) {
-    points.push({
-      label: "Hari ini",
-      value: percentOf(goal.savedAmount, goal.targetAmount),
-    });
+    points.push({ label: "Hari ini", value: percentOf(totalSaved, totalTarget) });
   }
 
   return points;
