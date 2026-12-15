@@ -18,7 +18,7 @@ function initials(name: string) {
 
 export function Topbar({ profile, isDemo }: { profile: Profile; isDemo: boolean }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-3 rounded-xl border bg-card p-4 sm:p-5">
+    <header className="flex items-start justify-between gap-3 rounded-xl border bg-card p-4 sm:p-5">
       <div className="min-w-0">
         <div className="mb-2 flex items-center gap-2 lg:hidden">
           <PiggyMascot className="w-8 shrink-0" />
@@ -30,22 +30,22 @@ export function Topbar({ profile, isDemo }: { profile: Profile; isDemo: boolean 
         <p className="mt-1 text-sm text-muted-foreground">Terus konsisten menabung ya.</p>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="relative flex shrink-0 items-center gap-2">
         {isDemo ? (
           <span className="hidden rounded-md border px-2 py-1 text-xs text-muted-foreground sm:inline-flex">
             Mode demo
           </span>
         ) : null}
 
-        <details className="group relative">
+        <details className="group">
           <summary
-            className="grid size-9 cursor-pointer list-none place-items-center rounded-lg border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
+            className="relative grid size-9 cursor-pointer list-none place-items-center rounded-lg border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
             aria-label="Notifikasi"
           >
             <IconBell className="size-4" />
             <span className="absolute top-2 right-2 size-1.5 rounded-full bg-primary" />
           </summary>
-          <div className="absolute top-11 right-0 z-30 w-64 animate-pop rounded-lg border bg-popover p-3 shadow-md">
+          <div className="absolute top-11 right-0 z-30 w-64 max-w-[calc(100vw-2rem)] animate-pop rounded-lg border bg-popover p-3 shadow-md">
             <p className="text-sm font-medium">Pengingat</p>
             <p className="mt-2 rounded-md bg-muted px-3 py-2 text-xs leading-relaxed text-muted-foreground">
               Catat setoran terakhirmu supaya progres target tetap akurat.
@@ -53,7 +53,7 @@ export function Topbar({ profile, isDemo }: { profile: Profile; isDemo: boolean 
           </div>
         </details>
 
-        <details className="group relative">
+        <details className="group">
           <summary
             className="flex cursor-pointer list-none items-center gap-2 rounded-lg border py-1 pr-2 pl-1 transition-colors hover:bg-muted [&::-webkit-details-marker]:hidden"
             aria-label="Menu akun"
@@ -64,7 +64,7 @@ export function Topbar({ profile, isDemo }: { profile: Profile; isDemo: boolean 
             <IconChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
           </summary>
 
-          <div className="absolute top-11 right-0 z-30 w-56 animate-pop rounded-lg border bg-popover p-2 shadow-md">
+          <div className="absolute top-11 right-0 z-30 w-56 max-w-[calc(100vw-2rem)] animate-pop rounded-lg border bg-popover p-2 shadow-md">
             <p className="truncate px-2 py-1 text-sm font-medium">{profile.name}</p>
             <p className="mb-2 truncate px-2 text-xs text-muted-foreground">{profile.email}</p>
             <form action={signOut}>
